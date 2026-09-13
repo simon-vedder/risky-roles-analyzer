@@ -185,6 +185,7 @@ activation.
 ## Documentation
 
 - Tool page: [simonvedder.com/tools/risky-roles-analyzer](https://simonvedder.com/tools/risky-roles-analyzer)
+- **[Reference](docs/reference.md)** — every column of the report and what each value means
 - **[Script and command reference](docs/commands/README.md)** — [the audit script](docs/commands/Invoke-RiskyRolesAudit.md) and every module command, with parameters, permissions and examples
 - [Verification log](docs/verification.md), [known issues](KNOWN-ISSUES.md), [when not to use this](docs/when-not-to-use-this.md)
 - [Architecture decisions](docs/decisions), [releasing](docs/release.md), [contributing](CONTRIBUTING.md), [security](SECURITY.md), [changelog](CHANGELOG.md)
