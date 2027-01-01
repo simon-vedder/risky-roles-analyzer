@@ -59,6 +59,9 @@ function Get-RiskyRoleScore {
     if ($PrincipalType -in 'EnterpriseApp', 'AppRegistration', 'ManagedIdentity') { $score += $rules.ApplicationModifier }
     if ($rules.ActivityModifier.ContainsKey($ActivityStatus)) { $score += $rules.ActivityModifier[$ActivityStatus] }
 
-    # Away from zero, so 7.65 reads 7.7 the way a person would round it.
-    return [Math]::Round([Math]::Min(10.0, [Math]::Max(0.0, $score)), 1, [System.MidpointRounding]::AwayFromZero)
+    # 9.0 * 0.85 is 7.6499999999999995 as a double, and since .NET 11 a cast to decimal keeps that
+    # error. Rounding to six places in decimal restores the 7.65 the catalog means; rounding that
+    # away from zero then reads 7.7, the way a person would round it, on every .NET version.
+    $exact = [Math]::Round([decimal][Math]::Min(10.0, [Math]::Max(0.0, $score)), 6)
+    return [double][Math]::Round($exact, 1, [System.MidpointRounding]::AwayFromZero)
 }

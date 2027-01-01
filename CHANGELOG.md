@@ -36,6 +36,10 @@ All notable changes to this project are documented here. The format follows
   tenant being audited and the report offers these strings with a copy button, so they are treated
   as untrusted text now: apostrophes doubled, line breaks collapsed. `Remove-RiskyRoleAssignment`
   was never affected, it removes by role definition id and never builds a command string.
+- Scores on a rounding boundary always round up. 9.0 x 0.85 is 7.65, but floating point stores it
+  slightly lower, so an Owner on a subscription scored 7.7 or 7.6 depending on the PowerShell
+  version, and an Owner on a management group 8.5 instead of 8.6. Affected scores rise by 0.1; no
+  severity changes.
 
 ## [0.1.0-preview] - 2026-09-07
 
