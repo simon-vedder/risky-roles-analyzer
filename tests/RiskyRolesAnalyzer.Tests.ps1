@@ -346,6 +346,31 @@ Describe 'Get-RiskyRoleScore' {
         (& $Private.Score -RoleName 'Custom' -ScopeLevel Root -PrincipalType User -AssignmentType Permanent -IsCustomRole $true -RiskyAction @('Microsoft.Authorization/roleAssignments/write')) | Should -Be 9.0
         (& $Private.Score -RoleName 'Custom' -ScopeLevel Root -PrincipalType User -AssignmentType Permanent -IsCustomRole $true -RiskyAction @('a', 'b', 'c')) | Should -Be 6.5
     }
+    # Every base and scope multiplier whose product ends in exactly 5 at the second decimal. As
+    # doubles some of these land just below the boundary, so the score depended on the .NET version.
+    It 'rounds <Base> x <Multiplier> up to <Expected>' -ForEach @(
+        @{ Base = 9.0; Multiplier = 0.95; Expected = 8.6; ScopeLevel = 'ManagementGroup'; RoleName = 'Owner' }
+        @{ Base = 9.0; Multiplier = 0.85; Expected = 7.7; ScopeLevel = 'Subscription'; RoleName = 'Owner' }
+        @{ Base = 9.0; Multiplier = 0.65; Expected = 5.9; ScopeLevel = 'ResourceGroup'; RoleName = 'Owner' }
+        @{ Base = 9.0; Multiplier = 0.45; Expected = 4.1; ScopeLevel = 'Resource'; RoleName = 'Owner' }
+        @{ Base = 7.0; Multiplier = 0.95; Expected = 6.7; ScopeLevel = 'ManagementGroup'; RoleName = 'Contributor' }
+        @{ Base = 7.0; Multiplier = 0.85; Expected = 6.0; ScopeLevel = 'Subscription'; RoleName = 'Contributor' }
+        @{ Base = 7.0; Multiplier = 0.65; Expected = 4.6; ScopeLevel = 'ResourceGroup'; RoleName = 'Contributor' }
+        @{ Base = 7.0; Multiplier = 0.45; Expected = 3.2; ScopeLevel = 'Resource'; RoleName = 'Contributor' }
+        @{ Base = 3.0; Multiplier = 0.95; Expected = 2.9; ScopeLevel = 'ManagementGroup'; RoleName = 'Nobody' }
+        @{ Base = 3.0; Multiplier = 0.85; Expected = 2.6; ScopeLevel = 'Subscription'; RoleName = 'Nobody' }
+        @{ Base = 3.0; Multiplier = 0.65; Expected = 2.0; ScopeLevel = 'ResourceGroup'; RoleName = 'Nobody' }
+        @{ Base = 3.0; Multiplier = 0.45; Expected = 1.4; ScopeLevel = 'Resource'; RoleName = 'Nobody' }
+    ) {
+        $score = & $Private.Score -RoleName $RoleName -ScopeLevel $ScopeLevel -PrincipalType User -AssignmentType Permanent
+        $score | Should -Be $Expected
+        $score | Should -BeOfType [double]
+    }
+    It 'rounds a boundary the same way after a modifier' {
+        (& $Private.Score -RoleName 'Owner' -ScopeLevel Subscription -PrincipalType ManagedIdentity -AssignmentType Permanent) | Should -Be 8.2
+        (& $Private.Score -RoleName 'Owner' -ScopeLevel Subscription -PrincipalType User -AssignmentType Eligible) | Should -Be 6.2
+        (& $Private.Score -RoleName 'Owner' -ScopeLevel Subscription -PrincipalType User -AssignmentType Permanent -ActivityStatus Disabled) | Should -Be 5.7
+    }
     It 'stays inside 0 and 10' {
         (& $Private.Score -RoleName 'Nobody' -ScopeLevel Resource -PrincipalType User -AssignmentType Eligible -ActivityStatus BlockedByMicrosoft) | Should -Be 0
         (& $Private.Score -RoleName 'Custom' -ScopeLevel Root -PrincipalType ManagedIdentity -AssignmentType Permanent -IsCustomRole $true -RiskyAction @('Microsoft.Authorization/roleAssignments/write', 'b', 'c')) | Should -Be 10
